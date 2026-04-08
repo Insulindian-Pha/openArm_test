@@ -1,0 +1,24 @@
+# MoveIt2 controller manager configuration for single-arm OpenArm MuJoCo simulation.
+#
+# The arm uses joint_trajectory_controller with effort command interfaces.
+# The gripper uses forward_command_controller (effort), which does NOT expose a
+# GripperCommand action, so we only manage the arm trajectory controller here.
+
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+moveit_simple_controller_manager:
+  controller_names:
+    - joint_trajectory_controller
+
+  joint_trajectory_controller:
+    type: FollowJointTrajectory
+    joints:
+      - openarm_joint1
+      - openarm_joint2
+      - openarm_joint3
+      - openarm_joint4
+      - openarm_joint5
+      - openarm_joint6
+      - openarm_joint7
+    action_ns: follow_joint_trajectory
+    default: true

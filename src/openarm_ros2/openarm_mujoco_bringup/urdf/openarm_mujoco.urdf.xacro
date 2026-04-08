@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="openarm_mujoco">
+  <!--
+    NOTE: This file is provided as a reference / documentation aid.
+    The recommended entry point is openarm_mujoco.launch.py, which:
+      1. Processes v10.urdf.xacro directly (ros2_control=false).
+      2. Injects the MuJoCo ros2_control XML block at runtime.
+
+    Including v10.urdf.xacro here (which is itself a <robot> root file)
+    works with xacro because xacro strips duplicate <robot> root tags on
+    include, but passing mujoco_scene_file as an xacro arg requires the
+    launch file to know the runtime temp-file path first.
+    The launch file handles this more robustly via Python string injection.
+
+    If you want to use this file directly with `xacro` on the command line for
+    debugging, set the mujoco_scene_file arg to an absolute path:
+      xacro openarm_mujoco.urdf.xacro \
+        mujoco_scene_file:=/path/to/scene.xml \
+        ros2_control:=false
+  -->
+
+  <xacro:arg name="mujoco_scene_file" default=""/>
+  <xacro:arg name="headless"          default="false"/>
+  <xacro:arg name="arm_prefix"        default=""/>
+  <xacro:arg name="hand"              default="true"/>
+  <xacro:arg name="ros2_control"      default="false"/>
+
+  <!-- Robot kinematics/visual/collision model (ros2_control disabled) -->
+  <xacro:include filename="$(find openarm_description)/urdf/robot/v10.urdf.xacro"/>
+
+  <!-- MuJoCo hardware interface -->
+  <xacro:include filename="$(find openarm_mujoco_bringup)/urdf/openarm_mujoco.ros2_control.xacro"/>
+
+  <xacro:openarm_mujoco_ros2_control
+    mujoco_scene_file="$(arg mujoco_scene_file)"
+    headless="$(arg headless)"
+    arm_prefix="$(arg arm_prefix)"
+    hand="$(arg hand)"
+  />
+
+</robot>

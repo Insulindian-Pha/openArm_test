@@ -1,0 +1,109 @@
+# Controller configuration for OpenArm MuJoCo simulation (single arm).
+# Joint names: openarm_joint1~7, openarm_finger_joint1/2
+# MJCF uses <motor> actuators → only effort command interface is available.
+#
+# Actuator force limits from MJCF:
+#   DM8009 (joint1~2): ±40 Nm
+#   DM4340 (joint3~4): ±27 Nm
+#   DM4310 (joint5~7): ±7 Nm
+
+controller_manager:
+  ros__parameters:
+    update_rate: 1000  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    forward_effort_controller:
+      type: forward_command_controller/ForwardCommandController
+
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_effort_controller:
+      type: forward_command_controller/ForwardCommandController
+
+
+forward_effort_controller:
+  ros__parameters:
+    joints:
+      - openarm_joint1
+      - openarm_joint2
+      - openarm_joint3
+      - openarm_joint4
+      - openarm_joint5
+      - openarm_joint6
+      - openarm_joint7
+    interface_name: effort
+
+
+joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - openarm_joint1
+      - openarm_joint2
+      - openarm_joint3
+      - openarm_joint4
+      - openarm_joint5
+      - openarm_joint6
+      - openarm_joint7
+
+    command_interfaces:
+      - effort
+    state_interfaces:
+      - position
+      - velocity
+
+    state_publish_rate: 100.0
+    action_monitor_rate: 100.0
+
+    allow_nonzero_velocity_at_trajectory_end: false
+    allow_partial_joints_goal: false
+    constraints:
+      stopped_velocity_tolerance: 0.05
+      goal_time: 0.0
+
+    # PID gains for effort-based trajectory tracking.
+    gains:
+      openarm_joint1:
+        p: 200.0
+        i: 0.0
+        d: 3.0
+        i_clamp: 1.0
+      openarm_joint2:
+        p: 200.0
+        i: 0.0
+        d: 3.0
+        i_clamp: 1.0
+      openarm_joint3:
+        p: 100.0
+        i: 0.0
+        d: 0.0
+        i_clamp: 1.0
+      openarm_joint4:
+        p: 100.0
+        i: 0.0
+        d: 0.0
+        i_clamp: 1.0
+      openarm_joint5:
+        p: 30.0
+        i: 0.0
+        d: 0.0
+        i_clamp: 0.5
+      openarm_joint6:
+        p: 30.0
+        i: 0.0
+        d: 0.0
+        i_clamp: 0.5
+      openarm_joint7:
+        p: 30.0
+        i: 0.0
+        d: 0.0
+        i_clamp: 0.5
+
+
+gripper_effort_controller:
+  ros__parameters:
+    joints:
+      - openarm_finger_joint1
+    interface_name: effort

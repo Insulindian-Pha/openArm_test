@@ -1,0 +1,96 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    MuJoCo hardware interface for OpenArm v10.
+
+    Parameters:
+      mujoco_scene_file  - Absolute path to the generated MuJoCo scene XML file
+                           (set by openarm_mujoco.launch.py at runtime)
+      headless           - If true, MuJoCo Simulate window will not open (default: false)
+      arm_prefix         - Joint name prefix, matches openarm.mjcf.xml (default: "")
+      hand               - Whether to include gripper joints (default: true)
+  -->
+  <!--
+    This macro can also be used standalone. However, the recommended usage is
+    via openarm_mujoco.launch.py which injects the macro into the processed
+    URDF string directly, avoiding xacro <robot> nesting issues.
+  -->
+  <xacro:macro name="openarm_mujoco_ros2_control"
+               params="mujoco_scene_file
+                       headless:=false
+                       arm_prefix:=''
+                       hand:=true">
+
+    <ros2_control name="openarm_mujoco_hardware" type="system">
+      <hardware>
+        <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+
+        <!-- Absolute path to the MuJoCo scene XML (generated at launch time) -->
+        <param name="mujoco_model">${mujoco_scene_file}</param>
+
+        <!-- Run without the MuJoCo Simulate GUI window -->
+        <param name="headless">${headless}</param>
+
+        <!-- Simulation speed multiplier (1.0 = real time) -->
+        <param name="sim_speed_factor">1.0</param>
+      </hardware>
+
+      <!-- ===== Arm joints: openarm_joint1 ~ openarm_joint7 ===== -->
+      <xacro:macro name="arm_joint" params="joint_name">
+        <joint name="${joint_name}">
+          <command_interface name="position"/>
+          <command_interface name="velocity"/>
+          <command_interface name="effort"/>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="effort">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+        </joint>
+      </xacro:macro>
+
+      <xacro:arm_joint joint_name="openarm_${arm_prefix}joint1"/>
+      <xacro:arm_joint joint_name="openarm_${arm_prefix}joint2"/>
+      <xacro:arm_joint joint_name="openarm_${arm_prefix}joint3"/>
+      <xacro:arm_joint joint_name="openarm_${arm_prefix}joint4"/>
+      <xacro:arm_joint joint_name="openarm_${arm_prefix}joint5"/>
+      <xacro:arm_joint joint_name="openarm_${arm_prefix}joint6"/>
+      <xacro:arm_joint joint_name="openarm_${arm_prefix}joint7"/>
+
+      <!-- ===== Gripper: only finger_joint1 is actuated in MJCF ===== -->
+      <!-- finger_joint2 is slave (tendon/equality constraint in MJCF), no command interface needed -->
+      <xacro:if value="${hand}">
+        <joint name="openarm_${arm_prefix}finger_joint1">
+          <command_interface name="position"/>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="effort">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+        </joint>
+
+        <!-- finger_joint2: state-only (driven by tendon equality in MuJoCo) -->
+        <joint name="openarm_${arm_prefix}finger_joint2">
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+        </joint>
+      </xacro:if>
+
+    </ros2_control>
+
+  </xacro:macro>
+
+</robot>
